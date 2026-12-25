@@ -28,7 +28,8 @@
 html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; background: #fff; }
 /* Размеры задуманы для окна шириной 1920. В окнах поменьше (ноутбук — обычно 1280–1536) всё в rem пропорционально мельче, но не больше чем на восьмую часть. На планшете размеры прежние: кнопки остаются под палец */
 @media (min-width: 62.5em) and (hover: hover) and (pointer: fine) { html { font-size: clamp(87.5%, .8333vw, 100%); } }
-body { margin: 0; font: 450 max(1.0625rem, 15px)/1.5 var(--text); color: var(--ink); -webkit-font-smoothing: antialiased; }
+body { margin: 0; font: 450 1rem/1.5 var(--text); color: var(--ink); -webkit-font-smoothing: antialiased; }
+@media (min-width: 37.5em) { body { font-size: max(1.0625rem, 15px); } }
 h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; }
 p { text-wrap: pretty; }
 a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 1.5px; }

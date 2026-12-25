@@ -30,6 +30,10 @@
     if (mark) mark.scrollIntoView({ behavior: 'instant' })
     else if (r.scroll) scrollTo({ top: r.scroll, behavior: 'instant' })
     up({ type: 'shown' })
+    // Полосы телефона над и под страницей берут её цвет: сверху цвет шапки, снизу цвет закреплённой кнопки
+    const bar = document.querySelector('.nav, .bar'), dock = document.getElementById('dock')
+    const tone = () => { const c = getComputedStyle(bar), top = (c.getPropertyValue('--nb') || c.getPropertyValue('--tone')).trim(); up({ type: 'tone', top, bottom: dock && !dock.hidden ? '#ffffff' : top }) }
+    if (bar) { tone(); const o = new MutationObserver(tone); o.observe(bar, { attributes: true, attributeFilter: ['data-bar'] }); if (dock) o.observe(dock, { attributes: true, attributeFilter: ['hidden'] }) }
     let timer
     addEventListener('scroll', () => { clearTimeout(timer); timer = setTimeout(() => up({ type: 'scroll', y: scrollY }), 120) }, { passive: true })
   }

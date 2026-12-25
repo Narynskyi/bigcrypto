@@ -185,6 +185,7 @@ addEventListener('message', async (e) => {
   if (!box.hidden) letters(false)
   if (m.type === 'scroll') { if (here) here.scroll = m.y }
   else if (m.type === 'say') { tell(m.text); fitBar() }
+  else if (m.type === 'tone') { document.querySelector('meta[name=theme-color]').content = m.top; document.documentElement.style.background = document.body.style.background = bar.hidden ? m.bottom : '#08241C' }
   else if (m.type === 'go') {
     if (m.to === 'site') return open({ kind: 'site', path: m.path, hash: m.hash })
     open({ kind: 'cab', path: m.path, search: m.search, hash: m.hash, role })
