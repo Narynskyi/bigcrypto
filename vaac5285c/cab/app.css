@@ -418,5 +418,5 @@ form.busy .btn { cursor: progress; }
 @media (min-width: 75em) {
   .top:has(.gate) { --coin: min(54vh, 24rem); margin-bottom: calc(var(--coin) * .2 + 1.25rem); } .top:has(.gate) > .wrap { padding-bottom: 2.5rem; }
   .gate { grid-template-columns: minmax(0, 1fr) 27.5rem; min-height: 24rem; } .gate > :is(.head, .gate-notes) { grid-column: 1; } .gate > .deal { grid-column: 2; z-index: 3; } .gate-notes { max-width: 26rem; }
-  .gate > .coin.edge { left: auto; right: calc(max(var(--g), (100vw - 82rem) / 2 + var(--g)) + 27.5rem - var(--coin) * .19); bottom: calc(var(--coin) * -.2); }
+  .gate > .coin.edge { left: auto; right: calc(max(var(--g), (100vw - 82rem) / 2 + var(--g)) + 27.5rem + 1.25rem - var(--coin) * .055); bottom: calc(var(--coin) * -.2); }
 }
