@@ -52,7 +52,12 @@ ul, ol { padding: 0; list-style: none; }
 }
 
 /* ——— поле страницы ——— */
-.top { position: relative; z-index: 1; background: var(--tone) url(img/facets.svg) 0 0 / 100% 100%; }
+/* Поля перетекают друг в друга, как на сайте: цвет поля внизу переходит в цвет следующего (--to). На входе поле одно на всю высоту до подвала */
+.top, main:has(.gate) { --to: var(--foot); --melt: min(75%, clamp(6rem, 26vh, 14rem)); background: linear-gradient(to bottom, color-mix(in srgb, var(--to) 0%, transparent), color-mix(in srgb, var(--to) 16%, transparent) 25%, color-mix(in srgb, var(--to) 50%, transparent) 50%, color-mix(in srgb, var(--to) 84%, transparent) 75%, var(--to) calc(100% - 4px)) 0 calc(100% + 2px) / 100% var(--melt) no-repeat, var(--tone) url(img/facets.svg) 0 0 / 100% 100%; }
+.top { position: relative; z-index: 1; }
+.top:has(+ .sheet) { --to: var(--bg); }
+.top:has(.gate) { background: none; }
+body:not(.staff) main:has(> .sheet) { background: linear-gradient(to bottom, color-mix(in srgb, var(--foot) 0%, transparent), color-mix(in srgb, var(--foot) 50%, transparent) 50%, var(--foot)) 0 100% / 100% clamp(5rem, 16vh, 9rem) no-repeat; }
 .top > .wrap { display: grid; gap: 1.1rem; padding-top: 1rem; padding-bottom: 1.75rem; }
 .sheet { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.75rem; padding-top: 1.75rem; padding-bottom: 3.5rem; }
 .head { display: grid; gap: .75rem; min-width: 0; }
@@ -366,7 +371,7 @@ form.busy .btn { cursor: progress; }
   .hello { grid-template-columns: minmax(0, 1fr) auto; align-items: end; } .hello .note { grid-column: 1 / -1; }
   .board a { gap: .3rem 1.5rem; padding: 1.35rem 0 1.4rem; } .board strong { font-size: 1.25rem; font-stretch: 118%; } .pics .pic { width: 3rem; height: 3rem; } .pics .pic + .pic { margin-left: -1rem; }
   .order-no b { font-size: 1.0625rem; } .order-top + .flow span { position: static; width: auto; height: auto; clip-path: none; white-space: normal; } .order-top + .flow li, .flow li { padding-top: .6rem; } .flow { gap: .5rem; }
-  .top:has(.rise) { overflow: clip; } .top:has(.rise) .order-top { padding-right: 24rem; } .top:has(.rise) .flow { margin-right: 24rem; } .coin.rise { display: block; position: absolute; right: max(var(--g), (100vw - 82rem) / 2 + var(--g)); bottom: -6rem; width: 21rem; }
+  .top:has(.rise) .order-top { padding-right: 15rem; } .top:has(.rise) .flow { margin-right: 15rem; } .coin.rise { display: block; position: absolute; right: max(var(--g), (100vw - 82rem) / 2 + var(--g)); bottom: -1.25rem; width: 12.5rem; }
   .copyrows dd { font-size: 1.0625rem; } .wallet { font-size: 1.0625rem; } .qr { width: 13rem; height: 13rem; }
   .foot > .wrap { grid-template-columns: minmax(0, 1fr) auto; align-items: end; } .foot nav { display: flex; gap: 0 1.5rem; }
   .lost { display: grid; gap: 1rem; }
@@ -389,7 +394,7 @@ form.busy .btn { cursor: progress; }
 @media print {
   .bar, .foot, .flow, .btn, .link, form, .coin, .note, .operator canvas, .top .hint { display: none !important; }
   :root { --peach: #fff; --bad-bg: #fff; --edge: #6B8279; --inp: #fff; }
-  body { display: block; background: #fff; } .top, .operator, .slip, .top .pill { background: none !important; color: #000 !important; padding: 0; } .operator { overflow: visible; } .operator h2 { color: #000; } h1, h2 { margin-left: 0; } .top > .wrap, .sheet { padding: 0 0 1rem; } .duo-r { display: block; } .slip { margin-top: 1.5rem; } .top:has(.rise) .order-top { padding-right: 0; }
+  body { display: block; background: #fff; } .top, main, .operator, .slip, .top .pill { background: none !important; color: #000 !important; padding: 0; } .operator { overflow: visible; } .operator h2 { color: #000; } h1, h2 { margin-left: 0; } .top > .wrap, .sheet { padding: 0 0 1rem; } .duo-r { display: block; } .slip { margin-top: 1.5rem; } .top:has(.rise) .order-top { padding-right: 0; }
 }
 
 /* Вход и код: карточка поднята над полем, подпись над полем ввода, у поля видимая рамка, кнопка светлая */
