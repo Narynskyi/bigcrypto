@@ -16,7 +16,7 @@ body { display: flex; flex-direction: column; min-height: 100vh; overflow-x: cli
 main { flex: 1; }
 ul, ol { padding: 0; list-style: none; }
 [tabindex="-1"]:focus { outline: none; }
-.wrap { width: 100%; max-width: 96rem; margin-inline: auto; padding-inline: var(--g); }
+.wrap { width: 100%; max-width: 82rem; margin-inline: auto; padding-inline: var(--g); }
 
 /* ——— шапка: сплошная полоса в цвет поля ——— */
 .bar { position: sticky; top: 0; z-index: 10; background: var(--tone); }
@@ -337,7 +337,7 @@ form.busy .btn { cursor: progress; }
 }
 /* От 1000: полная шапка и сетка из трёх долей, как на сайте */
 @media (min-width: 62.5em) {
-  :root { --nav: 4.75rem; --d1: clamp(2rem, 2.6vw, 2.5rem); --d2: 1.375rem; --coin: min(30vw, 24rem, 46vh); }
+  :root { --nav: 4.75rem; --d1: clamp(2rem, 2.6vw, 2.5rem); --d2: 1.375rem; --coin: min(24vw, 21rem, 46vh); }
   h1 { font-stretch: 125%; margin-left: -.03em; } h2 { font-stretch: 118%; }
   .bar > .wrap { gap: 1.25rem; } .links { display: flex; gap: clamp(.9rem, 1.7vw, 1.75rem); } .lang { display: flex; } .leave { display: block; } .menu { display: none; }
   .who { display: block; flex: 0 1 auto; min-width: 0; max-width: 15rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .9375rem; }
@@ -366,7 +366,7 @@ form.busy .btn { cursor: progress; }
   .hello { grid-template-columns: minmax(0, 1fr) auto; align-items: end; } .hello .note { grid-column: 1 / -1; }
   .board a { gap: .3rem 1.5rem; padding: 1.35rem 0 1.4rem; } .board strong { font-size: 1.25rem; font-stretch: 118%; } .pics .pic { width: 3rem; height: 3rem; } .pics .pic + .pic { margin-left: -1rem; }
   .order-no b { font-size: 1.0625rem; } .order-top + .flow span { position: static; width: auto; height: auto; clip-path: none; white-space: normal; } .order-top + .flow li, .flow li { padding-top: .6rem; } .flow { gap: .5rem; }
-  .top:has(.rise) { overflow: clip; } .top:has(.rise) .order-top { padding-right: 24rem; } .top:has(.rise) .flow { margin-right: 24rem; } .coin.rise { display: block; position: absolute; right: max(var(--g), (100vw - 96rem) / 2 + var(--g)); bottom: -6rem; width: 21rem; }
+  .top:has(.rise) { overflow: clip; } .top:has(.rise) .order-top { padding-right: 24rem; } .top:has(.rise) .flow { margin-right: 24rem; } .coin.rise { display: block; position: absolute; right: max(var(--g), (100vw - 82rem) / 2 + var(--g)); bottom: -6rem; width: 21rem; }
   .copyrows dd { font-size: 1.0625rem; } .wallet { font-size: 1.0625rem; } .qr { width: 13rem; height: 13rem; }
   .foot > .wrap { grid-template-columns: minmax(0, 1fr) auto; align-items: end; } .foot nav { display: flex; gap: 0 1.5rem; }
   .lost { display: grid; gap: 1rem; }
@@ -407,3 +407,16 @@ form.busy .btn { cursor: progress; }
 .gate .deal :is(.after, .after-acts) { padding: 0; }
 .gate .deal .after-acts .link:disabled { color: var(--ink-2); }
 @media (min-width: 62.5em) { .gate > .deal { padding: 1.75rem; } }
+/* Монета держится края страницы, а не края окна, и не раздвигает поля: содержимое стоит слева от неё */
+@media (min-width: 62.5em) {
+  .coin.edge { right: max(var(--g), (100vw - 82rem) / 2 + var(--g)); bottom: calc(var(--coin) * -.55); }
+  .top:has(.coin.edge):not(:has(.gate)) > .wrap { padding-bottom: 5.5rem; } .top:has(.coin.edge) + .sheet { min-height: calc(var(--coin) * .55 + 2rem); padding-top: 2.5rem; padding-bottom: 3.5rem; }
+  .gate > .coin.edge { bottom: calc(var(--coin) * -.45); }
+  .choice button { min-height: 10.5rem; }
+}
+/* Вход: монета стоит между заголовком и карточкой, как на первом экране сайта */
+@media (min-width: 75em) {
+  .top:has(.gate) { --coin: min(54vh, 24rem); margin-bottom: calc(var(--coin) * .2 + 1.25rem); } .top:has(.gate) > .wrap { padding-bottom: 2.5rem; }
+  .gate { grid-template-columns: minmax(0, 1fr) 27.5rem; min-height: 24rem; } .gate > :is(.head, .gate-notes) { grid-column: 1; } .gate > .deal { grid-column: 2; z-index: 3; } .gate-notes { max-width: 26rem; }
+  .gate > .coin.edge { left: auto; right: calc(max(var(--g), (100vw - 82rem) / 2 + var(--g)) + 27.5rem - var(--coin) * .19); bottom: calc(var(--coin) * -.2); }
+}
