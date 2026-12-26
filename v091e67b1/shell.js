@@ -193,6 +193,17 @@ addEventListener('message', async (e) => {
 })
 addEventListener('hashchange', () => { const name = location.hash.slice(1); if (here && name !== slug(here)) open(places.get(name) ?? { kind: 'site', path: '/' }, false) })
 
+// Показ обновили, а браузер держит прежнюю копию: открываем новую. Начатую в кабинете работу не прерываем.
+const mine = document.documentElement.dataset.v
+async function fresh() {
+  if (!mine || here?.kind === 'cab') return
+  const v = await fetch(new URL('version.txt', location.href), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : ''), () => '')
+  if (/^v[0-9a-f]{8}$/.test(v) && v !== mine && location.search !== '?' + v) location.replace(location.pathname + '?' + v + location.hash)
+}
+addEventListener('visibilitychange', () => { if (!document.hidden) fresh() })
+addEventListener('pageshow', (e) => { if (e.persisted) fresh() })
+fresh()
+
 // Ссылка вида #license или #ky-documents-offer открывает сразу нужный раздел; кабинет всегда начинается со входа.
 const name = location.hash.slice(1)
 let start = { kind: 'site', path: '/' }
