@@ -18,7 +18,7 @@ let cabinet = null, live = null
 /** Картинка вместо настоящих документов готовых клиентов. */
 function sample(name) {
   const c = Object.assign(document.createElement('canvas'), { width: 800, height: 500 }), g = c.getContext('2d')
-  g.fillStyle = '#E6F1EB'; g.fillRect(0, 0, 800, 500); g.fillStyle = '#08241C'; g.font = '700 44px sans-serif'; g.textAlign = 'center'; g.fillText('Образец документа', 400, 240); g.font = '28px sans-serif'; g.fillText(name, 400, 300)
+  g.fillStyle = '#F4FBF7'; g.fillRect(0, 0, 800, 500); g.fillStyle = '#1B1330'; g.font = '700 44px sans-serif'; g.textAlign = 'center'; g.fillText('Образец документа', 400, 240); g.font = '28px sans-serif'; g.fillText(name, 400, 300)
   return new Promise((done) => c.toBlob((b) => done(new File([b], name, { type: 'image/jpeg' })), 'image/jpeg', .8))
 }
 const boot = () => (cabinet ??= (async () => {
@@ -27,6 +27,10 @@ const boot = () => (cabinet ??= (async () => {
   await m.start(self.initSqlJs, sample)
   return (live = m)
 })().catch((e) => { cabinet = null; throw e }))
+
+/** Кабинет готовится заранее, но только в тишине: сборка базы занимает телефон почти на секунду, и во время прокрутки страница бы дёрнулась. */
+let quiet = 0
+const rest = () => { clearTimeout(quiet); if (!cabinet) quiet = setTimeout(() => boot().catch(() => {}), 8000) }
 
 // ——— рамки: новая страница готовится под текущей и показывается, когда собрана ———
 const frames = new Map(), spare = {}
@@ -183,9 +187,10 @@ addEventListener('message', async (e) => {
   if (m.type === 'rates') { const data = live ? await live.rates() : rates(); return x.f.contentWindow?.postMessage({ type: 'reply', id: m.id, data }, '*') }
   if (x !== cur) return
   if (!box.hidden) letters(false)
-  if (m.type === 'scroll') { if (here) here.scroll = m.y }
+  if (m.type === 'moving') rest()
+  else if (m.type === 'scroll') { if (here) here.scroll = m.y; rest() }
   else if (m.type === 'say') { tell(m.text); fitBar() }
-  else if (m.type === 'tone') { document.querySelector('meta[name=theme-color]').content = m.top; document.documentElement.style.background = document.body.style.background = bar.hidden ? m.bottom : '#08241C' }
+  else if (m.type === 'tone') { document.querySelector('meta[name=theme-color]').content = m.top; document.documentElement.style.background = document.body.style.background = bar.hidden ? m.bottom : '#0F0A1D' }
   else if (m.type === 'go') {
     if (m.to === 'site') return open({ kind: 'site', path: m.path, hash: m.hash })
     open({ kind: 'cab', path: m.path, search: m.search, hash: m.hash, role })
@@ -210,5 +215,4 @@ let start = { kind: 'site', path: '/' }
 if (name.startsWith('cabinet')) start = { kind: 'cab', path: name.startsWith('cabinet-staff') ? '/staff' : '/login' }
 else if (name && name !== 'home') { const lang = /^(ky|en)-/.exec(name)?.[1] ?? 'ru', all = await book(lang).catch(() => new Map()); for (const path of all.keys()) if (slug({ kind: 'site', path }) === name) start = { kind: 'site', path } }
 await open(start, false)
-// Кабинет готовится заранее, пока человек смотрит главную: вход откроется сразу.
-setTimeout(() => boot().catch(() => {}), 2500)
+rest()

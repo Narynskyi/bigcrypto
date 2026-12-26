@@ -32,9 +32,10 @@
     up({ type: 'shown' })
     // Полосы телефона над и под страницей берут её цвет: сверху цвет шапки, снизу цвет закреплённой кнопки
     const bar = document.querySelector('.nav, .bar'), dock = document.getElementById('dock')
-    const tone = () => { const c = getComputedStyle(bar), top = (c.getPropertyValue('--nb') || c.getPropertyValue('--tone')).trim(); up({ type: 'tone', top, bottom: dock && !dock.hidden ? '#ffffff' : top }) }
-    if (bar) { tone(); const o = new MutationObserver(tone); o.observe(bar, { attributes: true, attributeFilter: ['data-bar'] }); if (dock) o.observe(dock, { attributes: true, attributeFilter: ['hidden'] }) }
-    let timer
+    const tone = () => { const c = getComputedStyle(bar), top = (c.getPropertyValue('--nb') || c.getPropertyValue('--tone')).trim(); up({ type: 'tone', top, bottom: dock?.offsetHeight ? getComputedStyle(dock).backgroundColor : c.getPropertyValue('--fb').trim() || top }) }
+    if (bar) { tone(); const o = new MutationObserver(tone); o.observe(bar, { attributes: true, attributeFilter: ['data-bar', 'style'] }); if (dock) o.observe(dock, { attributes: true, attributeFilter: ['hidden'] }) }
+    let timer, told = 0
+    addEventListener('scroll', () => { if (performance.now() - told > 2000) { told = performance.now(); up({ type: 'moving' }) } }, { passive: true })
     addEventListener('scroll', () => { clearTimeout(timer); timer = setTimeout(() => up({ type: 'scroll', y: scrollY }), 120) }, { passive: true })
   }
   addEventListener('message', (e) => {
