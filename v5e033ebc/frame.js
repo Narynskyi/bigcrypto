@@ -43,6 +43,7 @@
     const m = e.data
     if (m.type === 'hello') up({ type: 'ready' })
     else if (m.type === 'render') render(m.page).catch((err) => up({ type: 'broken', text: String(err) }))
+    else if (m.type === 'by') scrollBy({ top: m.dy, behavior: 'instant' })
     else if (m.type === 'reply') { asked.get(m.id)?.(m.data); asked.delete(m.id) }
     else if (m.type === 'fill') { const el = document.getElementById(m.field); if (el) { el.value = m.value; el.dispatchEvent(new Event('input', { bubbles: true })); el.form.requestSubmit() } }
   })

@@ -63,7 +63,8 @@ async function mount(kind, page, my) {
   document.title = page.title
   if (old) drop(old)
   wait.hidden = true
-  if (old) x.f.focus({ preventScroll: true })
+  // Клавиши прокрутки действуют там, где фокус. При первом открытии его тоже отдаём странице, если показ не вложен в чужую.
+  if (old || self === top) x.f.focus({ preventScroll: true })
   // Запасные рамки готовим, когда новая страница уже показалась и ожила: раньше они отнимали бы время у неё самой.
   clearTimeout(soon)
   soon = setTimeout(() => { for (const k of ['site', 'cab']) spare[k] ??= frame(k) }, old ? 600 : 2500)
@@ -159,10 +160,12 @@ document.querySelector('#who').addEventListener('click', (e) => {
   const r = e.target.closest('button')?.dataset.role, order = /^\/orders\/([0-9a-f]{32})/.exec(here?.path)
   if (r) open({ kind: 'cab', path: r === 'client' || role === r ? last[r] : order ? '/staff/orders/' + order[1] : /^\/(start.*)?$/.test(here?.path) ? '/staff' : last.staff, role: r })
 })
-function letters(on) {
+/** Закрыли клавиатурой: фокус на кнопке «Письма». Мышью, пальцем или действием на странице: фокус у страницы, иначе её не прокрутить клавишами. */
+function letters(on, back = cur.f) {
   box.hidden = !on
   el('post').setAttribute('aria-expanded', String(on))
-  if (!on) return el('post').focus()
+  // Страница уже в фокусе: повторный вызов выбил бы курсор из поля, в котором пишут.
+  if (!on) { if (document.activeElement !== back) back.focus({ preventScroll: true }); return }
   seen = live?.letters.length ?? 0
   badge(document.querySelector('#post b'), 0)
   const list = live?.letters ?? []
@@ -173,9 +176,16 @@ function letters(on) {
   }))
   box.focus()
 }
-el('post').addEventListener('click', () => letters(box.hidden))
-el('shut').addEventListener('click', () => letters(false))
-addEventListener('keydown', (e) => { if (e.key === 'Escape' && !box.hidden) letters(false) })
+const from = (e) => (e.detail ? cur.f : el('post'))
+el('post').addEventListener('click', (e) => letters(box.hidden, from(e)))
+el('shut').addEventListener('click', (e) => letters(false, from(e)))
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && !box.hidden) letters(false, el('post')) })
+// Полоса лежит вне рамки: колесо и палец над ней прокручивают страницу.
+const nudge = (dy) => cur?.f.contentWindow.postMessage({ type: 'by', dy }, '*')
+let finger = 0
+bar.addEventListener('wheel', (e) => { if (!e.ctrlKey) nudge(e.deltaY * [1, 40, innerHeight][e.deltaMode]) }, { passive: true })
+bar.addEventListener('touchstart', (e) => { finger = e.touches[0].clientY }, { passive: true })
+bar.addEventListener('touchmove', (e) => { if (e.touches.length > 1) return; const y = e.touches[0].clientY; nudge(finger - y); finger = y }, { passive: true })
 addEventListener('resize', fitBar)
 
 // ——— сообщения от страниц ———
